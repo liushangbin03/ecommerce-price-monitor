@@ -1,0 +1,15 @@
+# Phase 1: 数据采集
+playwright>=1.45.0    # 淘宝爬虫（真实数据源）
+
+# Phase 2: 存储
+duckdb>=1.1.0
+
+# Phase 3: API
+fastapi==0.115.0
+uvicorn[standard]==0.30.6
+
+# Phase 4: 看板（纯 HTML/JS，无 Python 依赖）
+
+# 通用
+python-dotenv==1.0.1
+loguru==0.7.2

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>电商价格实时监控</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+<style>
+  :root {
+    --bg: #0d1117;
+    --card: #161b22;
+    --border: #30363d;
+    --text: #c9d1d9;
+    --accent: #58a6ff;
+    --green: #3fb950;
+    --red: #f85149;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: 'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  .header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 24px;
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+  }
+  .header h1 { font-size: 1.2em; color: #f0f6fc; }
+  .header-right { display: flex; align-items: center; gap: 14px; font-size: 0.85em; color: #8b949e; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  .dot.online  { background: var(--green); box-shadow: 0 0 6px var(--green); }
+  .dot.offline { background: var(--red);   box-shadow: 0 0 6px var(--red); }
+
+  .toolbar {
+    display: flex; align-items: center; gap: 10px;
+    padding: 12px 24px;
+  }
+  .toolbar label { font-size: 0.9em; color: #8b949e; }
+  .toolbar select {
+    background: var(--card); color: var(--text);
+    border: 1px solid var(--border); border-radius: 6px;
+    padding: 6px 14px; font-size: 0.9em; cursor: pointer;
+  }
+
+  .summary {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 12px; padding: 0 24px 12px;
+  }
+  @media (max-width: 700px) { .summary { grid-template-columns: repeat(2, 1fr); } }
+  .s-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 10px; padding: 16px 20px; text-align: center;
+  }
+  .s-card .label { font-size: 0.8em; color: #8b949e; }
+  .s-card .value { font-size: 1.5em; font-weight: 700; color: #f0f6fc; margin-top: 4px; }
+
+  .charts {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 16px; padding: 0 24px 24px;
+  }
+  @media (max-width: 900px) { .charts { grid-template-columns: 1fr; } }
+  .chart-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 10px; padding: 16px;
+  }
+  .chart-box { width: 100%; height: 400px; }
+
+  .footer {
+    text-align: center; padding: 16px;
+    color: #484f58; font-size: 0.8em;
+    border-top: 1px solid var(--border); margin: 0 24px;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>电商价格实时监控 Pipeline</h1>
+  <div class="header-right">
+    状态 <span id="statusDot" class="dot offline"></span>
+    更新于 <span id="lastUpdate">--:--:--</span>
+  </div>
+</div>
+
+<div class="toolbar">
+  <label for="productSelect">选择商品:</label>
+  <select id="productSelect" onchange="switchProduct()">
+    <option>加载中...</option>
+  </select>
+</div>
+
+<div class="summary">
+  <div class="s-card"><div class="label">监控商品</div><div class="value" id="sumProducts">--</div></div>
+  <div class="s-card"><div class="label">降价商品</div><div class="value" id="sumDrops">--</div></div>
+  <div class="s-card"><div class="label">最大降幅</div><div class="value" id="sumMaxDrop">--</div></div>
+  <div class="s-card"><div class="label">累计数据</div><div class="value" id="sumRecords">--</div></div>
+</div>
+
+<div class="charts">
+  <div class="chart-card">
+    <div id="priceChart" class="chart-box"></div>
+  </div>
+  <div class="chart-card">
+    <div id="dropChart" class="chart-box"></div>
+  </div>
+</div>
+
+<div class="footer">
+  Price Crawler → DuckDB → FastAPI → ECharts &nbsp;|&nbsp; 2026.05
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
